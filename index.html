@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSスキルコンテスト 採点・集計システム</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#f0f4f8',
+              100: '#d9e2ec',
+              200: '#bcccdc',
+              600: '#334e68',
+              700: '#243b53',
+              800: '#102a43',
+              900: '#0a1929',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* カスタムレンジスライダーのスタイル */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      margin-top: -7px;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1e40af;
+    }
+    /* トーストアニメーション */
+    @keyframes slideInUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideInUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="bg-navy-800 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-inner shrink-0">
+          <i class="fa-solid fa-award text-xl text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">CSスキルコンテスト 採点・集計システム</h1>
+          <p class="text-xs text-navy-200">カスタマーサービス部 公式評価プラットフォーム</p>
+        </div>
+      </div>
+      <!-- 登録件数バッジ -->
+      <div class="flex items-center gap-2 text-xs bg-navy-700/80 px-3 py-1.5 rounded-lg border border-navy-600 self-start sm:self-auto">
+        <i class="fa-solid fa-database text-blue-300"></i>
+        <span>登録済み採点データ:</span>
+        <span id="header-record-count" class="font-bold text-white text-sm">0</span>
+        <span>件</span>
+      </div>
+    </div>
+
+    <!-- ナビゲーションタブ -->
+    <nav class="bg-navy-900/50 border-t border-navy-700">
+      <div class="max-w-6xl mx-auto px-2 sm:px-6 flex">
+        <button id="tab-btn-score" onclick="switchTab('score')"
+          class="tab-btn flex-1 sm:flex-none px-4 sm:px-6 py-3 text-sm font-semibold border-b-2 border-blue-400 text-white flex items-center justify-center gap-2 transition-colors">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span>採点入力</span>
+        </button>
+        <button id="tab-btn-results" onclick="switchTab('results')"
+          class="tab-btn flex-1 sm:flex-none px-4 sm:px-6 py-3 text-sm font-medium border-b-2 border-transparent text-navy-200 hover:text-white flex items-center justify-center gap-2 transition-colors">
+          <i class="fa-solid fa-ranking-star"></i>
+          <span>集計・ランキング</span>
+        </button>
+        <button id="tab-btn-settings" onclick="switchTab('settings')"
+          class="tab-btn flex-1 sm:flex-none px-4 sm:px-6 py-3 text-sm font-medium border-b-2 border-transparent text-navy-200 hover:text-white flex items-center justify-center gap-2 transition-colors">
+          <i class="fa-solid fa-sliders"></i>
+          <span>設定・データ管理</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ==========================================
+         タブ1: 採点入力（審査員用）
+         ========================================== -->
+    <section id="view-score" class="space-y-6">
+
+      <!-- スティッキー合計点バー -->
+      <div class="sticky top-2 z-20 bg-white/95 backdrop-blur-md border border-blue-200 shadow-lg rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-calculator"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500 font-medium">現在の合計スコア</div>
+            <div class="text-sm font-semibold text-slate-700" id="sticky-target-label">対象チームを選択してください</div>
+          </div>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="live-total-score" class="text-3xl sm:text-4xl font-extrabold text-blue-700 tabular-nums">50</span>
+          <span class="text-sm font-semibold text-slate-400">/ 100 点</span>
+        </div>
+      </div>
+
+      <!-- 基本情報カード（審査員名・対象チーム） -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <h2 class="text-base font-bold text-navy-800 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-user-check text-blue-600"></i>
+          基本情報
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div>
+            <label for="judge-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              審査員名 <span class="text-red-500">*</span>
+            </label>
+            <input type="text" id="judge-name" placeholder="例：山田 太郎"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-slate-800 bg-slate-50 focus:bg-white">
+            <p class="text-xs text-slate-400 mt-1">※一度入力するとブラウザに自動記憶されます</p>
+          </div>
+          <div>
+            <label for="team-select" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              評価対象チーム <span class="text-red-500">*</span>
+            </label>
+            <select id="team-select"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-slate-800 bg-slate-50 focus:bg-white cursor-pointer">
+              <!-- JSで動的生成 -->
+            </select>
+            <p id="already-scored-hint" class="text-xs text-amber-600 font-medium mt-1 hidden">
+              <i class="fa-solid fa-circle-info mr-1"></i>この審査員による採点データが既に存在します（登録時に上書き更新可能）
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10項目の評価カード -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <h2 class="text-base font-bold text-navy-800 flex items-center gap-2">
+            <i class="fa-solid fa-list-check text-blue-600"></i>
+            評価項目（全10項目・各1〜10点）
+          </h2>
+          <button type="button" onclick="resetCurrentFormScores()"
+            class="text-xs text-slate-500 hover:text-blue-600 font-medium self-start sm:self-auto flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition">
+            <i class="fa-solid fa-rotate-left"></i> すべて5点に戻す
+          </button>
+        </div>
+
+        <div id="criteria-inputs-container" class="space-y-4">
+          <!-- JSで10項目を動的生成 -->
+        </div>
+      </div>
+
+      <!-- 総評・コメントカード -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <label for="judge-comment" class="block text-base font-bold text-navy-800 mb-2 flex items-center gap-2">
+          <i class="fa-regular fa-comment-dots text-blue-600"></i>
+          総評・フィードバックコメント（任意）
+        </label>
+        <textarea id="judge-comment" rows="3" placeholder="良かった点や改善アドバイスなどを入力してください..."
+          class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-slate-800 bg-slate-50 focus:bg-white resize-y"></textarea>
+
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-end gap-3">
+          <button type="button" onclick="submitScore()"
+            class="w-full sm:w-auto px-8 py-3.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-base">
+            <i class="fa-solid fa-paper-plane"></i>
+            採点結果を登録する
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         タブ2: 集計・ランキング（ダッシュボード）
+         ========================================== -->
+    <section id="view-results" class="hidden space-y-6">
+
+      <!-- サマリーカード -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500 mb-1">参加チーム数</div>
+          <div class="text-2xl font-bold text-navy-800" id="stat-team-count">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500 mb-1">総採点件数</div>
+          <div class="text-2xl font-bold text-blue-700" id="stat-record-count">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500 mb-1">参加審査員数</div>
+          <div class="text-2xl font-bold text-emerald-700" id="stat-judge-count">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500 mb-1">全体平均スコア</div>
+          <div class="text-2xl font-bold text-navy-800"><span id="stat-overall-avg">-</span> <span class="text-xs font-normal text-slate-400">点</span></div>
+        </div>
+      </div>
+
+      <!-- 総合ランキング -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-bold text-navy-800 flex items-center gap-2">
+            <i class="fa-solid fa-trophy text-amber-500"></i>
+            総合ランキング（平均点順）
+          </h2>
+          <button onclick="exportCSV()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+            <i class="fa-solid fa-file-csv"></i> CSVダウンロード
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3.5 px-4 font-semibold w-20 text-center">順位</th>
+                <th class="py-3.5 px-4 font-semibold">チーム名</th>
+                <th class="py-3.5 px-4 font-semibold text-right">平均点</th>
+                <th class="py-3.5 px-4 font-semibold text-right">最高 / 最低</th>
+                <th class="py-3.5 px-4 font-semibold text-right">審査員数</th>
+                <th class="py-3.5 px-4 font-semibold text-right">合計点</th>
+              </tr>
+            </thead>
+            <tbody id="ranking-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- JSで動的生成 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- チーム別・10項目平均スコア比較表 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100">
+          <h2 class="text-base font-bold text-navy-800 flex items-center gap-2">
+            <i class="fa-solid fa-table-cells text-blue-600"></i>
+            チーム別・項目別 平均スコア比較
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">※各項目で最も高い平均点を獲得したチームを青色でハイライト表示しています。</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead id="matrix-table-head">
+              <!-- JSで動的生成 -->
+            </thead>
+            <tbody id="matrix-table-body" class="divide-y divide-slate-100">
+              <!-- JSで動的生成 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 全採点履歴一覧 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-bold text-navy-800 flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-slate-500"></i>
+            全採点データ一覧
+          </h2>
+          <div class="flex items-center gap-2">
+            <select id="filter-team-select" onchange="renderResultsView()"
+              class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">すべてのチーム</option>
+            </select>
+          </div>
+        </div>
+        <div id="records-list-container" class="divide-y divide-slate-100">
+          <!-- JSで動的生成 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         タブ3: 設定・データ管理（GitHub Pages運用）
+         ========================================== -->
+    <section id="view-settings" class="hidden space-y-6">
+
+      <!-- データ連携・統合（GitHub Pages運用サポート） -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <h2 class="text-base font-bold text-navy-800 mb-2 flex items-center gap-2">
+          <i class="fa-solid fa-cloud-arrow-up text-blue-600"></i>
+          複数審査員データの統合・エクスポート（GitHub Pages運用）
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed">
+          静的サイト（GitHub Pages）では各審査員の端末（ブラウザ）にデータが保存されます。審査終了後、各審査員が「JSON出力」したファイルを運営担当者の端末で「JSON一括統合」から読み込むことで、重複を防ぎながら全員分の結果を合算できます。
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- JSONエクスポート -->
+          <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-100 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-navy-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-download text-blue-600"></i> 1. JSON出力（審査員用）
+              </h3>
+              <p class="text-xs text-slate-600 mt-1">この端末に入力した採点データをJSONファイルとして保存します。</p>
+            </div>
+            <button onclick="exportJSON()" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition">
+              JSONファイルを保存
+            </button>
+          </div>
+
+          <!-- JSONインポート（複数ファイルマージ） -->
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-navy-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-file-import text-indigo-600"></i> 2. JSON一括統合（運営用）
+              </h3>
+              <p class="text-xs text-slate-600 mt-1">複数人のJSONファイルを一括選択してマージ集計します（同一審査員×チームは新しいデータで更新）。</p>
+            </div>
+            <label class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition text-center cursor-pointer block">
+              JSONファイルを選択（複数可）
+              <input type="file" id="json-import-input" accept=".json" multiple class="hidden" onchange="importJSONFiles(event)">
+            </label>
+          </div>
+
+          <!-- CSVエクスポート -->
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-navy-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-file-excel text-emerald-600"></i> 3. Excel用CSV出力
+              </h3>
+              <p class="text-xs text-slate-600 mt-1">文字化けしないBOM付きUTF-8形式で、全採点データと項目別スコアを出力します。</p>
+            </div>
+            <button onclick="exportCSV()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition">
+              CSVファイルをダウンロード
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 参加チーム管理 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <h2 class="text-base font-bold text-navy-800 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-users text-blue-600"></i>
+          参加チームの管理
+        </h2>
+        <div class="flex gap-2 mb-4">
+          <input type="text" id="new-team-name" placeholder="新しいチーム名を入力（例：チームE）"
+            class="flex-1 px-4 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+          <button onclick="addTeam()" class="px-5 py-2 bg-navy-800 hover:bg-navy-700 text-white text-sm font-semibold rounded-xl transition shrink-0">
+            <i class="fa-solid fa-plus mr-1"></i>追加
+          </button>
+        </div>
+        <div id="settings-teams-list" class="space-y-2">
+          <!-- JSで動的生成 -->
+        </div>
+      </div>
+
+      <!-- 10項目の評価項目名カスタマイズ -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-base font-bold text-navy-800 flex items-center gap-2">
+            <i class="fa-solid fa-list-ol text-blue-600"></i>
+            評価項目名（10項目）の編集
+          </h2>
+          <button onclick="saveCriteriaNames()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition">
+            <i class="fa-solid fa-floppy-disk mr-1"></i>項目名を保存
+          </button>
+        </div>
+        <div id="settings-criteria-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- JSで動的生成 -->
+        </div>
+      </div>
+
+      <!-- テスト・リセット機能 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <h2 class="text-base font-bold text-navy-800 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-screwdriver-wrench text-slate-500"></i>
+          動作確認・データ初期化
+        </h2>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="loadDemoData()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition flex items-center gap-2">
+            <i class="fa-solid fa-flask text-blue-600"></i> デモデータを投入する
+          </button>
+          <button onclick="confirmResetAllData()" class="px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold rounded-xl transition flex items-center gap-2">
+            <i class="fa-solid fa-trash-can"></i> 全採点データをリセット
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="mt-auto py-5 text-center text-xs text-slate-400 border-t border-slate-200 bg-white">
+    CS Skill Contest Scoring System &mdash; Single-File Web App for GitHub Pages
+  </footer>
+
+  <!-- カスタム確認モーダル（alert/confirm代替） -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
+      <div class="flex items-start gap-3 mb-4">
+        <div id="modal-icon-bg" class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+          <i id="modal-icon" class="fa-solid fa-circle-question text-lg"></i>
+        </div>
+        <div>
+          <h3 id="modal-title" class="text-base font-bold text-navy-800">確認</h3>
+          <p id="modal-message" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 mt-6">
+        <button id="modal-cancel-btn" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+          キャンセル
+        </button>
+        <button id="modal-confirm-btn" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition">
+          実行する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知コンテナ -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 初期定数・状態管理
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'cs_skill_contest_app_v1';
+
+    const DEFAULT_TEAMS = ['チームA', 'チームB', 'チームC', 'チームD'];
+
+    const DEFAULT_CRITERIA = [
+      '第一印象・笑顔',
+      '言葉遣い・敬語',
+      '傾聴姿勢・共感力',
+      'ニーズの把握力',
+      '業務・サービス知識の正確さ',
+      '提案力・柔軟な対応',
+      '声のトーン・スピード',
+      '所作・立ち居振る舞い',
+      'イレギュラー・クレーム対応力',
+      'クロージング・お見送り'
+    ];
+
+    // アプリケーション全体の状態
+    let appState = {
+      teams: [...DEFAULT_TEAMS],
+      criteria: [...DEFAULT_CRITERIA],
+      records: [], // { id, judgeName, teamName, scores: number[10], total, comment, updatedAt }
+      lastJudgeName: ''
+    };
+
+    // 現在の採点フォームのスコア（初期値はすべて5点）
+    let currentScores = new Array(10).fill(5);
+    let modalConfirmCallback = null;
+
+    /**
+     * =========================================================================
+     * 初期化・ローカルストレージ連携
+     * =========================================================================
+     */
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.teams) && parsed.teams.length > 0) appState.teams = parsed.teams;
+          if (Array.isArray(parsed.criteria) && parsed.criteria.length === 10) appState.criteria = parsed.criteria;
+          if (Array.isArray(parsed.records)) appState.records = parsed.records;
+          if (typeof parsed.lastJudgeName === 'string') appState.lastJudgeName = parsed.lastJudgeName;
+        }
+      } catch (e) {
+        console.error('データの読み込みに失敗しました:', e);
+        showToast('保存データの読み込みに失敗しました', 'error');
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateHeaderCount();
+      } catch (e) {
+        console.error('データの保存に失敗しました:', e);
+        showToast('データの保存に失敗しました（容量上限の可能性があります）', 'error');
+      }
+    }
+
+    function updateHeaderCount() {
+      document.getElementById('header-record-count').textContent = appState.records.length;
+    }
+
+    /**
+     * =========================================================================
+     * タブ切り替え
+     * =========================================================================
+     */
+    function switchTab(tabName) {
+      const tabs = ['score', 'results', 'settings'];
+      tabs.forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          view.classList.remove('hidden');
+          btn.classList.add('border-blue-400', 'text-white', 'font-semibold');
+          btn.classList.remove('border-transparent', 'text-navy-200', 'font-medium');
+        } else {
+          view.classList.add('hidden');
+          btn.classList.remove('border-blue-400', 'text-white', 'font-semibold');
+          btn.classList.add('border-transparent', 'text-navy-200', 'font-medium');
+        }
+      });
+
+      if (tabName === 'score') {
+        renderScoreView();
+      } else if (tabName === 'results') {
+        renderResultsView();
+      } else if (tabName === 'settings') {
+        renderSettingsView();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * タブ1: 採点入力フォームの描画と操作
+     * =========================================================================
+     */
+    function renderScoreView() {
+      const judgeInput = document.getElementById('judge-name');
+      if (!judgeInput.value && appState.lastJudgeName) {
+        judgeInput.value = appState.lastJudgeName;
+      }
+
+      // チーム選択ドロップダウンの更新
+      const teamSelect = document.getElementById('team-select');
+      const prevTeam = teamSelect.value;
+      teamSelect.innerHTML = appState.teams.map(team =>
+        `<option value="${escapeHtml(team)}">${escapeHtml(team)}</option>`
+      ).join('');
+      if (appState.teams.includes(prevTeam)) {
+        teamSelect.value = prevTeam;
+      }
+
+      // 10項目の入力UIを描画
+      const container = document.getElementById('criteria-inputs-container');
+      container.innerHTML = appState.criteria.map((name, idx) => {
+        const score = currentScores[idx];
+        // 1〜10のクイック選択ボタンを生成
+        const buttonsHtml = Array.from({ length: 10 }, (_, i) => {
+          const val = i + 1;
+          const isSelected = val === score;
+          return `<button type="button" onclick="setCriterionScore(${idx}, ${val})"
+            class="h-8 rounded-lg text-xs font-bold transition ${
+              isSelected
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-700'
+            }">${val}</button>`;
+        }).join('');
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:border-blue-200 transition">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-navy-800 text-white text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                <span class="text-sm sm:text-base font-bold text-slate-800">${escapeHtml(name)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <input type="number" min="1" max="10" value="${score}"
+                  onchange="setCriterionScore(${idx}, this.value)"
+                  class="w-14 text-center font-bold text-blue-700 bg-white border border-slate-300 rounded-lg py-1 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                <span class="text-xs text-slate-400 font-medium">/ 10</span>
+              </div>
+            </div>
+            <!-- スライダー -->
+            <div class="mb-3 px-1">
+              <input type="range" min="1" max="10" value="${score}"
+                oninput="setCriterionScore(${idx}, this.value)"
+                class="w-full">
+            </div>
+            <!-- クイック数値ボタン -->
+            <div class="grid grid-cols-10 gap-1 sm:gap-1.5">
+              ${buttonsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateLiveScoreBar();
+      checkExistingRecordHint();
+    }
+
+    function setCriterionScore(index, value) {
+      let num = parseInt(value, 10);
+      if (isNaN(num)) num = 1;
+      if (num < 1) num = 1;
+      if (num > 10) num = 10;
+      currentScores[index] = num;
+      renderScoreView();
+    }
+
+    function resetCurrentFormScores() {
+      currentScores = new Array(10).fill(5);
+      renderScoreView();
+      showToast('スコアをすべて5点にリセットしました', 'info');
+    }
+
+    function updateLiveScoreBar() {
+      const total = currentScores.reduce((sum, v) => sum + v, 0);
+      document.getElementById('live-total-score').textContent = total;
+      const team = document.getElementById('team-select').value;
+      document.getElementById('sticky-target-label').textContent = team ? `対象: ${team}` : '対象チームを選択してください';
+    }
+
+    function checkExistingRecordHint() {
+      const judgeName = document.getElementById('judge-name').value.trim();
+      const teamName = document.getElementById('team-select').value;
+      const exists = appState.records.some(r => r.judgeName === judgeName && r.teamName === teamName);
+      const hint = document.getElementById('already-scored-hint');
+      if (judgeName && exists) {
+        hint.classList.remove('hidden');
+      } else {
+        hint.classList.add('hidden');
+      }
+      updateLiveScoreBar();
+    }
+
+    function submitScore() {
+      const judgeName = document.getElementById('judge-name').value.trim();
+      const teamName = document.getElementById('team-select').value;
+      const comment = document.getElementById('judge-comment').value.trim();
+
+      if (!judgeName) {
+        showToast('審査員名を入力してください', 'error');
+        document.getElementById('judge-name').focus();
+        return;
+      }
+      if (!teamName) {
+        showToast('評価対象チームを選択してください', 'error');
+        return;
+      }
+
+      // 審査員名を記憶
+      appState.lastJudgeName = judgeName;
+
+      const total = currentScores.reduce((sum, v) => sum + v, 0);
+      const existingIndex = appState.records.findIndex(
+        r => r.judgeName === judgeName && r.teamName === teamName
+      );
+
+      const newRecord = {
+        id: existingIndex >= 0 ? appState.records[existingIndex].id : `rec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        judgeName,
+        teamName,
+        scores: [...currentScores],
+        total,
+        comment,
+        updatedAt: new Date().toISOString()
+      };
+
+      if (existingIndex >= 0) {
+        openModal(
+          '採点データの上書き確認',
+          `「${judgeName}」さんによる「${teamName}」の採点データ（${appState.records[existingIndex].total}点）が既に登録されています。今回の内容（${total}点）で上書き更新しますか？`,
+          () => {
+            appState.records[existingIndex] = newRecord;
+            saveState();
+            afterSubmitSuccess(teamName, total, true);
+          },
+          '上書き更新する'
+        );
+      } else {
+        appState.records.push(newRecord);
+        saveState();
+        afterSubmitSuccess(teamName, total, false);
+      }
+    }
+
+    function afterSubmitSuccess(teamName, total, isUpdate) {
+      document.getElementById('judge-comment').value = '';
+      currentScores = new Array(10).fill(5);
+      renderScoreView();
+      showToast(
+        isUpdate
+          ? `「${teamName}」の採点（${total}点）を上書き更新しました`
+          : `「${teamName}」の採点（${total}点）を登録しました`,
+        'success'
+      );
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * =========================================================================
+     * タブ2: 集計・ランキングダッシュボードの描画
+     * =========================================================================
+     */
+    function renderResultsView() {
+      // サマリー統計の更新
+      const uniqueJudges = new Set(appState.records.map(r => r.judgeName));
+      const overallAvg = appState.records.length > 0
+        ? (appState.records.reduce((s, r) => s + r.total, 0) / appState.records.length).toFixed(1)
+        : '-';
+
+      document.getElementById('stat-team-count').textContent = appState.teams.length;
+      document.getElementById('stat-record-count').textContent = appState.records.length;
+      document.getElementById('stat-judge-count').textContent = uniqueJudges.size;
+      document.getElementById('stat-overall-avg').textContent = overallAvg;
+
+      // チーム別集計データの算出
+      const teamStats = appState.teams.map(team => {
+        const teamRecords = appState.records.filter(r => r.teamName === team);
+        const count = teamRecords.length;
+        if (count === 0) {
+          return {
+            teamName: team,
+            count: 0,
+            totalSum: 0,
+            avg: -1,
+            max: null,
+            min: null,
+            criteriaAvgs: new Array(10).fill(null)
+          };
+        }
+        const totals = teamRecords.map(r => r.total);
+        const totalSum = totals.reduce((a, b) => a + b, 0);
+        const criteriaAvgs = Array.from({ length: 10 }, (_, idx) => {
+          const sum = teamRecords.reduce((acc, r) => acc + (r.scores[idx] || 0), 0);
+          return sum / count;
+        });
+        return {
+          teamName: team,
+          count,
+          totalSum,
+          avg: totalSum / count,
+          max: Math.max(...totals),
+          min: Math.min(...totals),
+          criteriaAvgs
+        };
+      });
+
+      // 平均点降順でソート（未採点チームは末尾）
+      const sortedStats = [...teamStats].sort((a, b) => b.avg - a.avg);
+
+      // 1. 総合ランキングテーブルの描画
+      const rankingBody = document.getElementById('ranking-table-body');
+      if (sortedStats.length === 0) {
+        rankingBody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">参加チームが登録されていません</td></tr>`;
+      } else {
+        rankingBody.innerHTML = sortedStats.map((stat, idx) => {
+          const hasData = stat.count > 0;
+          let rankBadge = `<span class="text-slate-400 font-semibold">-</span>`;
+          if (hasData) {
+            if (idx === 0) {
+              rankBadge = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-amber-100 text-amber-700 font-bold border border-amber-300"><i class="fa-solid fa-crown text-xs mr-0.5"></i>1</span>`;
+            } else if (idx === 1) {
+              rankBadge = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-200 text-slate-700 font-bold border border-slate-300">2</span>`;
+            } else if (idx === 2) {
+              rankBadge = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-orange-100 text-orange-800 font-bold border border-orange-300">3</span>`;
+            } else {
+              rankBadge = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-50 text-slate-600 font-bold">${idx + 1}</span>`;
+            }
+          }
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3.5 px-4 text-center">${rankBadge}</td>
+              <td class="py-3.5 px-4 font-bold text-navy-800">${escapeHtml(stat.teamName)}</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-base ${hasData ? 'text-blue-700' : 'text-slate-300'}">
+                ${hasData ? stat.avg.toFixed(1) + ' 点' : '未採点'}
+              </td>
+              <td class="py-3.5 px-4 text-right text-slate-600 tabular-nums">
+                ${hasData ? `${stat.max} / ${stat.min}` : '-'}
+              </td>
+              <td class="py-3.5 px-4 text-right text-slate-600 tabular-nums">${stat.count} 名</td>
+              <td class="py-3.5 px-4 text-right font-semibold text-slate-700 tabular-nums">${hasData ? stat.totalSum + ' 点' : '-'}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 2. 項目別平均スコア比較テーブルの描画
+      const matrixHead = document.getElementById('matrix-table-head');
+      const matrixBody = document.getElementById('matrix-table-body');
+
+      matrixHead.innerHTML = `
+        <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+          <th class="py-3 px-4 font-semibold min-w-[180px] sticky left-0 bg-slate-50 z-10">評価項目</th>
+          ${teamStats.map(t => `<th class="py-3 px-3 font-bold text-center min-w-[95px]">${escapeHtml(t.teamName)}</th>`).join('')}
+        </tr>
+      `;
+
+      matrixBody.innerHTML = appState.criteria.map((cName, cIdx) => {
+        // この項目の最高平均点を算出
+        const validAvgs = teamStats.map(t => t.criteriaAvgs[cIdx]).filter(v => v !== null);
+        const maxVal = validAvgs.length > 0 ? Math.max(...validAvgs) : null;
+
+        const cellsHtml = teamStats.map(t => {
+          const val = t.criteriaAvgs[cIdx];
+          if (val === null) {
+            return `<td class="py-3 px-3 text-center text-slate-300">-</td>`;
+          }
+          const isBest = maxVal !== null && Math.abs(val - maxVal) < 0.001 && validAvgs.length > 1;
+          return `
+            <td class="py-3 px-3 text-center tabular-nums ${
+              isBest ? 'bg-blue-50 text-blue-700 font-extrabold' : 'text-slate-700 font-medium'
+            }">
+              ${val.toFixed(1)}
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-slate-50/50">
+            <td class="py-3 px-4 font-medium text-slate-700 sticky left-0 bg-white border-r border-slate-100">
+              <span class="text-slate-400 mr-1.5">${cIdx + 1}.</span>${escapeHtml(cName)}
+            </td>
+            ${cellsHtml}
+          </tr>
+        `;
+      }).join('');
+
+      // 3. 全採点データ一覧のフィルタ更新と描画
+      const filterSelect = document.getElementById('filter-team-select');
+      const currentFilter = filterSelect.value;
+      filterSelect.innerHTML = `<option value="ALL">すべてのチーム</option>` +
+        appState.teams.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      if (appState.teams.includes(currentFilter)) {
+        filterSelect.value = currentFilter;
+      }
+
+      const filteredRecords = appState.records
+        .filter(r => filterSelect.value === 'ALL' || r.teamName === filterSelect.value)
+        .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+      const recordsContainer = document.getElementById('records-list-container');
+      if (filteredRecords.length === 0) {
+        recordsContainer.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">採点データがありません</div>`;
+      } else {
+        recordsContainer.innerHTML = filteredRecords.map(rec => {
+          const dateStr = new Date(rec.updatedAt).toLocaleString('ja-JP', {
+            month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+          });
+          const scoreChips = rec.scores.map((s, i) =>
+            `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-medium" title="${escapeHtml(appState.criteria[i])}">#${i + 1}: <b>${s}</b></span>`
+          ).join('');
+
+          return `
+            <div class="p-4 sm:p-5 hover:bg-slate-50/60 transition">
+              <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-navy-800 text-white">${escapeHtml(rec.teamName)}</span>
+                  <span class="text-sm font-bold text-slate-800"><i class="fa-solid fa-user text-slate-400 mr-1 text-xs"></i>${escapeHtml(rec.judgeName)}</span>
+                  <span class="text-xs text-slate-400">${dateStr}</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-lg font-extrabold text-blue-700">${rec.total} <span class="text-xs font-normal text-slate-400">/ 100点</span></span>
+                  <button onclick="confirmDeleteRecord('${rec.id}')" title="このデータを削除"
+                    class="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition">
+                    <i class="fa-solid fa-trash-can text-sm"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mb-2">${scoreChips}</div>
+              ${rec.comment ? `<div class="text-xs sm:text-sm text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5 mt-2"><i class="fa-regular fa-comment text-slate-400 mr-1.5"></i>${escapeHtml(rec.comment)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function confirmDeleteRecord(recordId) {
+      const rec = appState.records.find(r => r.id === recordId);
+      if (!rec) return;
+      openModal(
+        '採点データの削除',
+        `「${rec.judgeName}」さんによる「${rec.teamName}」の採点データ（${rec.total}点）を削除してもよろしいですか？`,
+        () => {
+          appState.records = appState.records.filter(r => r.id !== recordId);
+          saveState();
+          renderResultsView();
+          showToast('採点データを削除しました', 'info');
+        },
+        '削除する',
+        true
+      );
+    }
+
+    /**
+     * =========================================================================
+     * タブ3: 設定・データ管理
+     * =========================================================================
+     */
+    function renderSettingsView() {
+      // チーム一覧の描画
+      const teamsList = document.getElementById('settings-teams-list');
+      teamsList.innerHTML = appState.teams.map((team, idx) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 px-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center gap-2 flex-1">
+            <span class="text-xs font-bold text-slate-400 w-5">${idx + 1}.</span>
+            <input type="text" value="${escapeHtml(team)}"
+              onchange="renameTeam(${idx}, this.value)"
+              class="flex-1 bg-transparent font-semibold text-sm text-slate-800 focus:bg-white focus:px-2 py-1 rounded border border-transparent focus:border-blue-400 outline-none">
+          </div>
+          <button onclick="removeTeam(${idx})" class="text-xs text-slate-400 hover:text-red-600 px-2 py-1 rounded hover:bg-red-50 transition" title="チームを削除">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      `).join('');
+
+      // 10項目の編集欄描画
+      const criteriaList = document.getElementById('settings-criteria-list');
+      criteriaList.innerHTML = appState.criteria.map((cName, idx) => `
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-navy-800 text-white text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+          <input type="text" id="criteria-edit-${idx}" value="${escapeHtml(cName)}"
+            class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+      `).join('');
+    }
+
+    function addTeam() {
+      const input = document.getElementById('new-team-name');
+      const name = input.value.trim();
+      if (!name) {
+        showToast('チーム名を入力してください', 'error');
+        return;
+      }
+      if (appState.teams.includes(name)) {
+        showToast('同じ名前のチームが既に存在します', 'error');
+        return;
+      }
+      appState.teams.push(name);
+      input.value = '';
+      saveState();
+      renderSettingsView();
+      showToast(`「${name}」を追加しました`, 'success');
+    }
+
+    function renameTeam(index, newName) {
+      const trimmed = newName.trim();
+      const oldName = appState.teams[index];
+      if (!trimmed || trimmed === oldName) {
+        renderSettingsView();
+        return;
+      }
+      if (appState.teams.includes(trimmed)) {
+        showToast('同じ名前のチームが既に存在します', 'error');
+        renderSettingsView();
+        return;
+      }
+      appState.teams[index] = trimmed;
+      // 既存の採点データのチーム名も連動して更新
+      appState.records.forEach(r => {
+        if (r.teamName === oldName) r.teamName = trimmed;
+      });
+      saveState();
+      renderSettingsView();
+      showToast(`チーム名を「${trimmed}」に変更しました`, 'success');
+    }
+
+    function removeTeam(index) {
+      if (appState.teams.length <= 1) {
+        showToast('チームは最低1つ以上必要です', 'error');
+        return;
+      }
+      const targetTeam = appState.teams[index];
+      openModal(
+        'チームの削除',
+        `「${targetTeam}」をリストから削除しますか？（※登録済みの採点データ自体は残りますが、ランキング表には表示されなくなります）`,
+        () => {
+          appState.teams.splice(index, 1);
+          saveState();
+          renderSettingsView();
+          showToast(`「${targetTeam}」を削除しました`, 'info');
+        },
+        '削除する',
+        true
+      );
+    }
+
+    function saveCriteriaNames() {
+      const newCriteria = [];
+      for (let i = 0; i < 10; i++) {
+        const val = document.getElementById(`criteria-edit-${i}`).value.trim();
+        newCriteria.push(val || `評価項目 ${i + 1}`);
+      }
+      appState.criteria = newCriteria;
+      saveState();
+      showToast('10項目の評価項目名を保存しました', 'success');
+    }
+
+    /**
+     * =========================================================================
+     * エクスポート / インポート（CSV & JSONマージ）
+     * =========================================================================
+     */
+    function exportCSV() {
+      if (appState.records.length === 0) {
+        showToast('出力する採点データがありません', 'error');
+        return;
+      }
+      const headers = ['登録日時', '審査員名', '対象チーム', '合計点', ...appState.criteria, 'コメント'];
+      const rows = appState.records.map(r => [
+        new Date(r.updatedAt).toLocaleString('ja-JP'),
+        r.judgeName,
+        r.teamName,
+        r.total,
+        ...r.scores,
+        r.comment || ''
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\r\n');
+
+      // Excelで文字化けしないようBOM付きUTF-8で出力
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const dateStamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      downloadBlob(blob, `cs_contest_results_${dateStamp}.csv`);
+      showToast('CSVファイルをダウンロードしました', 'success');
+    }
+
+    function exportJSON() {
+      if (appState.records.length === 0) {
+        showToast('出力する採点データがありません', 'error');
+        return;
+      }
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        teams: appState.teams,
+        criteria: appState.criteria,
+        records: appState.records
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const safeJudge = (appState.lastJudgeName || 'all').replace(/[\\/:*?"<>|\s]/g, '_');
+      const dateStamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      downloadBlob(blob, `cs_scores_${safeJudge}_${dateStamp}.json`);
+      showToast('JSONファイルを保存しました', 'success');
+    }
+
+    async function importJSONFiles(event) {
+      const files = Array.from(event.target.files);
+      if (files.length === 0) return;
+
+      let addedCount = 0;
+      let updatedCount = 0;
+      let errorCount = 0;
+
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const recordsToImport = Array.isArray(data.records) ? data.records : (Array.isArray(data) ? data : []);
+
+          recordsToImport.forEach(rec => {
+            if (!rec.judgeName || !rec.teamName || !Array.isArray(rec.scores) || rec.scores.length !== 10) return;
+
+            // 未知のチーム名があれば自動的にチームリストへ追加
+            if (!appState.teams.includes(rec.teamName)) {
+              appState.teams.push(rec.teamName);
+            }
+
+            const existingIdx = appState.records.findIndex(
+              r => r.judgeName === rec.judgeName && r.teamName === rec.teamName
+            );
+
+            if (existingIdx >= 0) {
+              // タイムスタンプが新しい方、または同一なら上書き
+              const existingTime = new Date(appState.records[existingIdx].updatedAt || 0).getTime();
+              const incomingTime = new Date(rec.updatedAt || 0).getTime();
+              if (incomingTime >= existingTime) {
+                appState.records[existingIdx] = {
+                  ...rec,
+                  total: rec.scores.reduce((a, b) => a + Number(b), 0)
+                };
+                updatedCount++;
+              }
+            } else {
+              appState.records.push({
+                ...rec,
+                id: rec.id || `imp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                total: rec.scores.reduce((a, b) => a + Number(b), 0)
+              });
+              addedCount++;
+            }
+          });
+        } catch (err) {
+          console.error('JSON読み込みエラー:', file.name, err);
+          errorCount++;
+        }
+      }
+
+      // ファイル選択をリセット
+      event.target.value = '';
+      saveState();
+      renderSettingsView();
+
+      if (errorCount > 0) {
+        showToast(`${files.length}件中${errorCount}件の読み込みに失敗しました（追加:${addedCount}件 / 更新:${updatedCount}件）`, 'error');
+      } else {
+        showToast(`データを統合しました！（新規追加: ${addedCount}件 / 更新: ${updatedCount}件）`, 'success');
+      }
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /**
+     * =========================================================================
+     * デモデータ投入・全リセット
+     * =========================================================================
+     */
+    function loadDemoData() {
+      const demoJudges = ['佐藤 部長', '鈴木 マネージャー', '高橋 リーダー'];
+      const demoComments = [
+        '笑顔がとても自然で、お客様の緊張をほぐす素晴らしい応対でした。',
+        '業務知識が正確で、イレギュラーな質問にも落ち着いて回答できていました。',
+        '声のトーンが聞き取りやすく、クロージングまで丁寧な所作が印象的でした。',
+        '傾聴姿勢が良く、潜在的なニーズをうまく引き出せていました。'
+      ];
+
+      let added = 0;
+      demoJudges.forEach(judge => {
+        appState.teams.forEach((team, tIdx) => {
+          const exists = appState.records.some(r => r.judgeName === judge && r.teamName === team);
+          if (exists) return;
+          // チームごとに少し差がつくようにランダムスコア生成
+          const base = 6 + (tIdx % 3);
+          const scores = Array.from({ length: 10 }, () => {
+            const val = base + Math.floor(Math.random() * 4) - 1;
+            return Math.max(1, Math.min(10, val));
+          });
+          appState.records.push({
+            id: `demo_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            judgeName: judge,
+            teamName: team,
+            scores,
+            total: scores.reduce((a, b) => a + b, 0),
+            comment: demoComments[Math.floor(Math.random() * demoComments.length)],
+            updatedAt: new Date().toISOString()
+          });
+          added++;
+        });
+      });
+
+      saveState();
+      showToast(`デモデータを${added}件投入しました！「集計・ランキング」タブをご確認ください。`, 'success');
+    }
+
+    function confirmResetAllData() {
+      openModal(
+        '全採点データのリセット',
+        '登録されているすべての採点データを削除します。この操作は元に戻せません。本当によろしいですか？（※チーム名や評価項目名の設定は保持されます）',
+        () => {
+          appState.records = [];
+          saveState();
+          renderSettingsView();
+          showToast('すべての採点データを初期化しました', 'info');
+        },
+        'すべて削除する',
+        true
+      );
+    }
+
+    /**
+     * =========================================================================
+     * UIヘルパー（モーダル・トースト・エスケープ）
+     * =========================================================================
+     */
+    function openModal(title, message, onConfirm, confirmText = '実行する', isDanger = false) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      confirmBtn.textContent = confirmText;
+
+      const iconBg = document.getElementById('modal-icon-bg');
+      const icon = document.getElementById('modal-icon');
+
+      if (isDanger) {
+        confirmBtn.className = 'px-5 py-2 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition';
+        iconBg.className = 'w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0';
+        icon.className = 'fa-solid fa-triangle-exclamation text-lg';
+      } else {
+        confirmBtn.className = 'px-5 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition';
+        iconBg.className = 'w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0';
+        icon.className = 'fa-solid fa-circle-question text-lg';
+      }
+
+      modalConfirmCallback = onConfirm;
+      const modal = document.getElementById('custom-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('custom-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      modalConfirmCallback = null;
+    }
+
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      if (typeof modalConfirmCallback === 'function') {
+        modalConfirmCallback();
+      }
+      closeModal();
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        error: 'bg-red-600 text-white border-red-500',
+        info: 'bg-navy-800 text-white border-navy-700'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        info: 'fa-circle-info'
+      };
+
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * =========================================================================
+     * イベントリスナー登録と起動
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateHeaderCount();
+      renderScoreView();
+
+      document.getElementById('judge-name').addEventListener('input', checkExistingRecordHint);
+      document.getElementById('team-select').addEventListener('change', checkExistingRecordHint);
+    });
+  </script>
+</body>
+</html>
