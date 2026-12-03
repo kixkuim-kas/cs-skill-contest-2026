@@ -116,11 +116,13 @@
           class="tab-btn flex-1 sm:flex-none px-4 sm:px-6 py-3 text-sm font-medium border-b-2 border-transparent text-navy-200 hover:text-white flex items-center justify-center gap-2 transition-colors">
           <i class="fa-solid fa-ranking-star"></i>
           <span>集計・ランキング</span>
+          <i class="admin-lock-icon fa-solid fa-lock text-xs text-amber-300/90"></i>
         </button>
         <button id="tab-btn-settings" onclick="switchTab('settings')"
           class="tab-btn flex-1 sm:flex-none px-4 sm:px-6 py-3 text-sm font-medium border-b-2 border-transparent text-navy-200 hover:text-white flex items-center justify-center gap-2 transition-colors">
           <i class="fa-solid fa-sliders"></i>
           <span>設定・データ管理</span>
+          <i class="admin-lock-icon fa-solid fa-lock text-xs text-amber-300/90"></i>
         </button>
       </div>
     </nav>
@@ -208,7 +210,14 @@
         <textarea id="judge-comment" rows="3" placeholder="良かった点や改善アドバイスなどを入力してください..."
           class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-slate-800 bg-slate-50 focus:bg-white resize-y"></textarea>
 
-        <div class="mt-6 flex flex-col sm:flex-row items-center justify-end gap-3">
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <!-- 審査員が別端末から提出する用のJSON出力ボタン -->
+          <button type="button" onclick="exportJSON()"
+            class="w-full sm:w-auto px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-download"></i>
+            入力済みデータを提出用JSONで保存
+          </button>
+
           <button type="button" onclick="submitScore()"
             class="w-full sm:w-auto px-8 py-3.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-base">
             <i class="fa-solid fa-paper-plane"></i>
@@ -430,6 +439,36 @@
     CS Skill Contest Scoring System &mdash; Single-File Web App for GitHub Pages
   </footer>
 
+  <!-- 管理者パスワード認証モーダル -->
+  <div id="admin-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-full bg-navy-100 text-navy-800 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-lock text-lg"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-navy-800">管理者認証</h3>
+          <p class="text-xs text-slate-500">この画面を開くにはパスワードが必要です</p>
+        </div>
+      </div>
+      <div class="mb-4">
+        <input type="password" id="admin-password-input" placeholder="パスワードを入力"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+        <p id="admin-auth-error" class="text-xs text-red-600 font-medium mt-1.5 hidden">
+          <i class="fa-solid fa-circle-exclamation mr-1"></i>パスワードが正しくありません
+        </p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+          キャンセル
+        </button>
+        <button type="button" onclick="verifyAdminPassword()" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-navy-800 hover:bg-navy-700 transition">
+          認証する
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- カスタム確認モーダル（alert/confirm代替） -->
   <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
@@ -462,6 +501,9 @@
 - 初期定数・状態管理
 - =========================================================================
      */
+    // ★管理者用パスワード（必要に応じてここを書き換えてください）
+    const ADMIN_PASSWORD = 'cs2026';
+
     const STORAGE_KEY = 'cs_skill_contest_app_v1';
 
     const DEFAULT_TEAMS = ['チームA', 'チームB', 'チームC', 'チームD'];
@@ -490,6 +532,10 @@
     // 現在の採点フォームのスコア（初期値はすべて5点）
     let currentScores = new Array(10).fill(5);
     let modalConfirmCallback = null;
+
+    // 管理者認証の状態
+    let isAdminAuthenticated = false;
+    let pendingAdminTab = null;
 
     /**
 - =========================================================================
@@ -528,10 +574,17 @@
 
     /**
 - =========================================================================
-- タブ切り替え
+- 管理者認証・タブ切り替え
 - =========================================================================
      */
     function switchTab(tabName) {
+      // 集計・ランキング または 設定・データ管理 はパスワード認証を要求
+      if ((tabName === 'results' || tabName === 'settings') && !isAdminAuthenticated) {
+        pendingAdminTab = tabName;
+        openAdminModal();
+        return;
+      }
+
       const tabs = ['score', 'results', 'settings'];
       tabs.forEach(t => {
         const view = document.getElementById(`view-${t}`);
@@ -553,6 +606,44 @@
         renderResultsView();
       } else if (tabName === 'settings') {
         renderSettingsView();
+      }
+    }
+
+    function openAdminModal() {
+      const modal = document.getElementById('admin-auth-modal');
+      const input = document.getElementById('admin-password-input');
+      const error = document.getElementById('admin-auth-error');
+      input.value = '';
+      error.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingAdminTab = null;
+    }
+
+    function verifyAdminPassword() {
+      const input = document.getElementById('admin-password-input');
+      const error = document.getElementById('admin-auth-error');
+      if (input.value === ADMIN_PASSWORD) {
+        isAdminAuthenticated = true;
+        // タブの鍵アイコンを解除表示に変更
+        document.querySelectorAll('.admin-lock-icon').forEach(icon => {
+          icon.classList.remove('fa-lock', 'text-amber-300/90');
+          icon.classList.add('fa-lock-open', 'text-emerald-300');
+        });
+        const targetTab = pendingAdminTab;
+        closeAdminModal();
+        showToast('管理者認証に成功しました', 'success');
+        if (targetTab) switchTab(targetTab);
+      } else {
+        error.classList.remove('hidden');
+        input.select();
       }
     }
 
@@ -1295,6 +1386,11 @@
 
       document.getElementById('judge-name').addEventListener('input', checkExistingRecordHint);
       document.getElementById('team-select').addEventListener('change', checkExistingRecordHint);
+
+      // パスワード入力欄でEnterキーを押したら認証実行
+      document.getElementById('admin-password-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') verifyAdminPassword();
+      });
     });
   </script>
 </body>
