@@ -124,37 +124,30 @@
         <!-- 1. 審査員（そら模様・パスワードあり） -->
         <button type="button" onclick="enterJudge()"
           class="portal-card group relative overflow-hidden rounded-3xl h-64 text-left shadow-lg border-2 border-sky-200 focus:outline-none focus:ring-4 focus:ring-sky-300">
-          <!-- 空の背景グラデーション＋可愛い雲・飛行機SVG -->
           <div class="absolute inset-0 bg-gradient-to-b from-sky-400 via-sky-300 to-blue-100"></div>
           <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 320 260" preserveAspectRatio="xMidYMid slice">
-            <!-- 太陽 -->
             <circle cx="270" cy="45" r="24" fill="#FEF08A" opacity="0.9"/>
             <circle cx="270" cy="45" r="34" fill="#FEF08A" opacity="0.28"/>
-            <!-- ふわふわの雲 左上 -->
             <g fill="#FFFFFF" opacity="0.9">
               <circle cx="52" cy="58" r="18"/>
               <circle cx="72" cy="50" r="22"/>
               <circle cx="94" cy="58" r="16"/>
               <rect x="52" y="56" width="42" height="18" rx="9"/>
             </g>
-            <!-- ふわふわの雲 右下 -->
             <g fill="#FFFFFF" opacity="0.85">
               <circle cx="215" cy="195" r="20"/>
               <circle cx="242" cy="186" r="26"/>
               <circle cx="270" cy="196" r="19"/>
               <rect x="215" y="194" width="55" height="20" rx="10"/>
             </g>
-            <!-- 飛行機と飛行機雲 -->
             <path d="M 20 155 Q 110 120 195 95" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="6 6" fill="none" opacity="0.8"/>
             <g transform="translate(198, 84) rotate(-16) scale(0.95)" fill="#FFFFFF">
               <path d="M2 10 L18 8 L24 0 L28 1 L24 9 L34 10 L37 6 L40 7 L37 12 L40 17 L37 18 L34 14 L24 15 L28 23 L24 24 L18 16 L2 14 Z"/>
             </g>
-            <!-- キラキラ -->
             <circle cx="150" cy="40" r="3" fill="#FFFFFF" opacity="0.8"/>
             <circle cx="30" cy="210" r="4" fill="#FFFFFF" opacity="0.7"/>
           </svg>
 
-          <!-- カード内の文字 -->
           <div class="relative z-10 h-full p-6 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/90 text-sky-700 shadow-xs">
@@ -167,36 +160,29 @@
             <div class="bg-white/88 backdrop-blur-xs rounded-2xl p-4 shadow-sm border border-white">
               <div class="text-xs font-bold text-sky-600 tracking-wider mb-0.5">JUDGE</div>
               <div class="text-2xl font-extrabold text-navy-900">審査員</div>
-              <p class="text-xs text-slate-600 mt-1">第1部・第2部の審査員投票はこちら</p>
+              <p class="text-xs text-slate-600 mt-1">第１部・第２部の審査員投票はこちら</p>
             </div>
           </div>
         </button>
 
-        <!-- 2. 一般観客（うみ模様・パスワードなし） -->
+        <!-- 2. オーディエンス（うみ模様・パスワードなし） -->
         <button type="button" onclick="enterAudience()"
           class="portal-card group relative overflow-hidden rounded-3xl h-64 text-left shadow-lg border-2 border-teal-200 focus:outline-none focus:ring-4 focus:ring-teal-300">
-          <!-- 海の背景グラデーション＋可愛い波・ヨットSVG -->
           <div class="absolute inset-0 bg-gradient-to-b from-cyan-300 via-teal-400 to-blue-600"></div>
           <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 320 260" preserveAspectRatio="xMidYMid slice">
-            <!-- 遠くの波 -->
             <path d="M0 135 Q 40 120 80 135 T 160 135 T 240 135 T 320 135 L320 260 L0 260 Z" fill="#0EA5E9" opacity="0.45"/>
-            <!-- 可愛いヨット -->
             <g transform="translate(215, 76)">
               <polygon points="22,0 22,42 46,42" fill="#FFFFFF" opacity="0.95"/>
               <polygon points="18,8 18,42 2,42" fill="#FEF08A" opacity="0.95"/>
               <path d="M0 46 L50 46 L42 56 L8 56 Z" fill="#F97316"/>
             </g>
-            <!-- 中間の波 -->
             <path d="M0 165 Q 45 148 90 165 T 180 165 T 270 165 T 360 165 L360 260 L0 260 Z" fill="#0284C7" opacity="0.5"/>
-            <!-- 手前の波（白い泡） -->
             <path d="M0 198 Q 40 185 80 198 T 160 198 T 240 198 T 320 198" stroke="#FFFFFF" stroke-width="4" fill="none" opacity="0.55" stroke-linecap="round"/>
-            <!-- 泡のドット -->
             <circle cx="55" cy="95" r="6" fill="#FFFFFF" opacity="0.45"/>
             <circle cx="72" cy="82" r="4" fill="#FFFFFF" opacity="0.4"/>
             <circle cx="45" cy="78" r="3" fill="#FFFFFF" opacity="0.35"/>
           </svg>
 
-          <!-- カード内の文字 -->
           <div class="relative z-10 h-full p-6 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/90 text-teal-700 shadow-xs">
@@ -208,7 +194,7 @@
             </div>
             <div class="bg-white/88 backdrop-blur-xs rounded-2xl p-4 shadow-sm border border-white">
               <div class="text-xs font-bold text-teal-600 tracking-wider mb-0.5">AUDIENCE</div>
-              <div class="text-2xl font-extrabold text-navy-900">一般観客</div>
+              <div class="text-2xl font-extrabold text-navy-900">オーディエンス</div>
               <p class="text-xs text-slate-600 mt-1">会場・ご観覧の皆さまの投票はこちら</p>
             </div>
           </div>
@@ -217,10 +203,8 @@
         <!-- 3. 管理者（空港模様・別パスワードあり） -->
         <button type="button" onclick="enterAdmin()"
           class="portal-card group relative overflow-hidden rounded-3xl h-64 text-left shadow-lg border-2 border-indigo-200 focus:outline-none focus:ring-4 focus:ring-indigo-300">
-          <!-- 空港の背景グラデーション＋可愛い管制塔・滑走路・ターミナルSVG -->
           <div class="absolute inset-0 bg-gradient-to-b from-indigo-400 via-purple-300 to-amber-100"></div>
           <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 320 260" preserveAspectRatio="xMidYMid slice">
-            <!-- 管制塔（可愛いシルエット） -->
             <g transform="translate(210, 48)">
               <rect x="28" y="42" width="16" height="90" rx="3" fill="#334155"/>
               <polygon points="12,42 60,42 54,18 18,18" fill="#1E293B"/>
@@ -228,7 +212,6 @@
               <rect x="34" y="4" width="4" height="14" fill="#334155"/>
               <circle cx="36" cy="4" r="3" fill="#F43F5E"/>
             </g>
-            <!-- ターミナルビル -->
             <g transform="translate(20, 108)">
               <rect x="0" y="20" width="150" height="45" rx="6" fill="#475569" opacity="0.85"/>
               <rect x="12" y="30" width="22" height="16" rx="2" fill="#BAE6FD"/>
@@ -236,23 +219,20 @@
               <rect x="76" y="30" width="22" height="16" rx="2" fill="#BAE6FD"/>
               <rect x="108" y="30" width="22" height="16" rx="2" fill="#BAE6FD"/>
             </g>
-            <!-- 滑走路 -->
             <rect x="0" y="168" width="320" height="92" fill="#334155" opacity="0.75"/>
             <line x1="15" y1="210" x2="305" y2="210" stroke="#FDE047" stroke-width="4" stroke-dasharray="18 14" opacity="0.85"/>
-            <!-- 離陸する可愛い飛行機 -->
             <g transform="translate(75, 55) rotate(-18) scale(0.85)" fill="#FFFFFF">
               <path d="M2 10 L18 8 L24 0 L28 1 L24 9 L34 10 L37 6 L40 7 L37 12 L40 17 L37 18 L34 14 L24 15 L28 23 L24 24 L18 16 L2 14 Z"/>
             </g>
           </svg>
 
-          <!-- カード内の文字 -->
           <div class="relative z-10 h-full p-6 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/90 text-indigo-700 shadow-xs">
                 <i class="fa-solid fa-key text-indigo-500"></i> 管理者専用
               </span>
               <span class="w-10 h-10 rounded-2xl bg-white/85 text-indigo-700 flex items-center justify-center shadow-xs">
-                <i class="fa-solid fa-tower-control fa-solid fa-chart-pie text-lg"></i>
+                <i class="fa-solid fa-chart-pie text-lg"></i>
               </span>
             </div>
             <div class="bg-white/88 backdrop-blur-xs rounded-2xl p-4 shadow-sm border border-white">
@@ -267,7 +247,7 @@
     </section>
 
     <!-- ==========================================
-         画面1: 投票入力（審査員 / 一般観客 共通）
+         画面1: 投票入力（審査員 / オーディエンス）
          ========================================== -->
     <section id="view-vote" class="hidden max-w-2xl mx-auto space-y-5">
 
@@ -278,37 +258,46 @@
             <i id="vote-role-icon" class="fa-solid fa-user-tie"></i>
           </div>
           <div>
-            <div id="vote-role-title" class="text-base sm:text-lg font-extrabold">審査員 投票フォーム</div>
-            <div id="vote-role-desc" class="text-xs opacity-85">対象部門を選んで最優秀者へご投票ください</div>
+            <div id="vote-role-title" class="text-base sm:text-lg font-extrabold">審査員投票フォーム</div>
+            <div id="vote-role-desc" class="text-xs opacity-85">対象部門を選んで最もすばらしいと感じた出場者へご投票ください</div>
           </div>
         </div>
         <span id="vote-role-pt-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-white/90 shadow-xs shrink-0">10 点</span>
       </div>
 
-      <!-- 部門選択カード（第1部 Junior / 第2部 Senior） -->
+      <!-- 部門選択カード（第１部 Junior Division / 第２部 Senior Division） -->
       <div class="bg-white/95 rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
         <label class="block text-sm font-bold text-navy-800 mb-2.5">
           対象部門を選択してください <span class="text-red-500">*</span>
         </label>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button type="button" id="div-btn-junior" onclick="selectDivision('junior')"
             class="py-3.5 px-4 rounded-xl border-2 font-bold text-sm flex flex-col items-center justify-center transition">
-            <span>第1部 Junior</span>
-            <span class="text-[11px] font-normal opacity-80">ジュニア部門</span>
+            <span>第１部 Junior Division</span>
           </button>
           <button type="button" id="div-btn-senior" onclick="selectDivision('senior')"
             class="py-3.5 px-4 rounded-xl border-2 font-bold text-sm flex flex-col items-center justify-center transition">
-            <span>第2部 Senior</span>
-            <span class="text-[11px] font-normal opacity-80">シニア部門</span>
+            <span>第２部 Senior Division</span>
           </button>
         </div>
       </div>
 
-      <!-- 質問1・2: 会社名・お名前 -->
-      <div class="bg-white/95 rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+      <!-- 審査員用：お名前選択カード -->
+      <div id="judge-info-card" class="hidden bg-white/95 rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <label for="judge-name-select" class="block text-sm font-bold text-navy-800 mb-2">
+          1. お名前を選択してください <span class="text-red-500">*</span>
+        </label>
+        <select id="judge-name-select"
+          class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-slate-800 bg-slate-50 focus:bg-white cursor-pointer text-sm sm:text-base font-medium">
+          <option value="">-- お名前を選択してください --</option>
+        </select>
+      </div>
+
+      <!-- オーディエンス用：会社名・お名前入力カード -->
+      <div id="audience-info-card" class="hidden bg-white/95 rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
         <div>
           <label for="voter-company" class="block text-sm font-bold text-navy-800 mb-1.5">
-            1. ご会社様名（または部署名）をご入力ください <span class="text-red-500">*</span>
+            1. 会社名をご入力ください <span class="text-red-500">*</span>
           </label>
           <input type="text" id="voter-company" placeholder="回答を入力してください"
             class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-slate-800 bg-slate-50 focus:bg-white">
@@ -323,12 +312,12 @@
         </div>
       </div>
 
-      <!-- 質問3: 最優秀者の選択 -->
+      <!-- 出場者の選択カード -->
       <div class="bg-white/95 rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <label class="block text-sm sm:text-base font-bold text-navy-800">
-            3. <span id="vote-question-division-label">第一部（Junior）</span>最優秀者は
-            <span id="vote-point-badge" class="text-blue-700 font-bold ml-1">(10 点)</span>
+        <div class="mb-4">
+          <label class="block text-sm sm:text-base font-bold text-navy-800 leading-relaxed">
+            <span id="vote-question-number">2.</span>
+            <span id="vote-question-text">【第１部】 Junior Divisionにおいて、最もすばらしいと感じた出場者を一人選択してください</span>
             <span class="text-red-500">*</span>
           </label>
         </div>
@@ -362,14 +351,14 @@
 
       <!-- 部門切り替え & CSV出力 -->
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white/95 p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <button id="res-div-junior" onclick="switchResultDivision('junior')"
-            class="px-5 py-2 rounded-xl text-sm font-bold transition">
-            第1部 Junior
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+            第１部 Junior Division
           </button>
           <button id="res-div-senior" onclick="switchResultDivision('senior')"
-            class="px-5 py-2 rounded-xl text-sm font-bold transition">
-            第2部 Senior
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+            第２部 Senior Division
           </button>
         </div>
         <button onclick="exportCSV()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5">
@@ -388,12 +377,12 @@
           <div class="text-2xl font-bold text-blue-700"><span id="stat-judge-votes">0</span> <span class="text-xs font-normal text-slate-400">票</span></div>
         </div>
         <div class="bg-white/95 rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
-          <div class="text-xs font-medium text-slate-500 mb-1">一般観客 投票数</div>
+          <div class="text-xs font-medium text-slate-500 mb-1">オーディエンス 投票数</div>
           <div class="text-2xl font-bold text-emerald-700"><span id="stat-audience-votes">0</span> <span class="text-xs font-normal text-slate-400">票</span></div>
         </div>
         <div class="bg-white/95 rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
           <div class="text-xs font-medium text-slate-500 mb-1">現在の配点ルール</div>
-          <div class="text-sm font-bold text-navy-800 mt-1" id="stat-point-rule">審査員 10点 / 観客 1点</div>
+          <div class="text-sm font-bold text-navy-800 mt-1" id="stat-point-rule">審査員 10点 / オーディエンス 1点</div>
         </div>
       </div>
 
@@ -402,7 +391,7 @@
         <div class="p-5 sm:p-6 border-b border-slate-100">
           <h2 class="text-base font-bold text-navy-800 flex items-center gap-2">
             <i class="fa-solid fa-trophy text-amber-500"></i>
-            <span id="ranking-division-title">第1部 Junior</span> 総合ランキング
+            <span id="ranking-division-title">第１部 Junior Division</span> 総合ランキング
           </h2>
         </div>
         <div class="overflow-x-auto">
@@ -413,7 +402,7 @@
                 <th class="py-3.5 px-4 font-semibold">出場者</th>
                 <th class="py-3.5 px-4 font-semibold text-right">総合ポイント</th>
                 <th class="py-3.5 px-4 font-semibold text-right">審査員票</th>
-                <th class="py-3.5 px-4 font-semibold text-right">一般観客票</th>
+                <th class="py-3.5 px-4 font-semibold text-right">オーディエンス票</th>
                 <th class="py-3.5 px-4 font-semibold text-right">合計得票数</th>
               </tr>
             </thead>
@@ -433,7 +422,7 @@
             class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
             <option value="ALL">すべての区分</option>
             <option value="judge">審査員のみ</option>
-            <option value="audience">一般観客のみ</option>
+            <option value="audience">オーディエンスのみ</option>
           </select>
         </div>
         <div id="votes-list-container" class="divide-y divide-slate-100"></div>
@@ -458,7 +447,7 @@
               class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-blue-700 outline-none focus:ring-2 focus:ring-blue-500">
           </div>
           <div>
-            <label for="setting-audience-pts" class="block text-xs font-bold text-slate-600 mb-1">一般観客 1票のポイント</label>
+            <label for="setting-audience-pts" class="block text-xs font-bold text-slate-600 mb-1">オーディエンス 1票のポイント</label>
             <input type="number" id="setting-audience-pts" min="1" max="100"
               class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-emerald-700 outline-none focus:ring-2 focus:ring-blue-500">
           </div>
@@ -472,7 +461,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-white/95 rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
           <h2 class="text-base font-bold text-navy-800 mb-3 flex items-center gap-2">
-            <i class="fa-solid fa-user-group text-blue-600"></i> 第1部 Junior 出場者
+            <i class="fa-solid fa-user-group text-blue-600"></i> 第１部 Junior Division 出場者
           </h2>
           <div class="flex gap-2 mb-3">
             <input type="text" id="new-contestant-junior" placeholder="出場者名を追加"
@@ -484,7 +473,7 @@
 
         <div class="bg-white/95 rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
           <h2 class="text-base font-bold text-navy-800 mb-3 flex items-center gap-2">
-            <i class="fa-solid fa-user-tie text-indigo-600"></i> 第2部 Senior 出場者
+            <i class="fa-solid fa-user-tie text-indigo-600"></i> 第２部 Senior Division 出場者
           </h2>
           <div class="flex gap-2 mb-3">
             <input type="text" id="new-contestant-senior" placeholder="出場者名を追加"
@@ -546,7 +535,7 @@
   <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100">
       <div class="flex items-center gap-3 mb-4">
-        <div id="auth-modal-icon-bg" class="w-10 h-10 rounded-full bg-navy-100 text-navy-800 flex items-center justify-center shrink-0">
+        <div class="w-10 h-10 rounded-full bg-navy-100 text-navy-800 flex items-center justify-center shrink-0">
           <i class="fa-solid fa-lock text-lg"></i>
         </div>
         <div>
@@ -603,11 +592,38 @@
     const JUDGE_PASSWORD = 'judge2026';  // 審査員用パスワード
     const ADMIN_PASSWORD = 'admin2026';  // 管理者用パスワード
 
-    const STORAGE_KEY = 'cs_skill_contest_vote_v3';
+    const STORAGE_KEY = 'cs_skill_contest_vote_v4';
 
+    // 審査員リスト
+    const JUDGE_LIST = [
+      '北林 弘幹 様',
+      '伊藤 利加 様',
+      '松井 光市 様',
+      '大本 貴久 様',
+      '山之口 智章 様',
+      '岡本 美香 様',
+      '大貫 哲也',
+      '長谷川 守正',
+      '武田 晃典',
+      '升本 忠宏'
+    ];
+
+    // 出場者リスト
     const DEFAULT_CONTESTANTS = {
-      junior: ['出場者 1 番', '出場者 2 番', '出場者 3 番', '出場者 4 番', '出場者 5 番'],
-      senior: ['出場者 1 番', '出場者 2 番', '出場者 3 番', '出場者 4 番', '出場者 5 番']
+      junior: [
+        '山田 フェリペ リュウ',
+        '橋本 由紀乃',
+        'チュ－ ユ－ チ',
+        '木村 明日華',
+        'シン ビ'
+      ],
+      senior: [
+        'モハマッド メジバ',
+        '松本 聖菜',
+        '大西 結衣',
+        'ルビニカ スバシニ',
+        '吉國 結衣'
+      ]
     };
 
     let appState = {
@@ -620,8 +636,9 @@
         audience: 1
       },
       votes: [],
+      lastJudgeName: '',
       lastCompany: '',
-      lastVoterName: ''
+      lastAudienceName: ''
     };
 
     let currentRole = 'audience'; // 'judge' | 'audience'
@@ -631,7 +648,7 @@
 
     let isJudgeAuthed = false;
     let isAdminAuthed = false;
-    let authTarget = null; // 'judge' | 'admin'
+    let authTarget = null;
     let modalConfirmCallback = null;
 
     // 読み込み・保存
@@ -645,8 +662,9 @@
           if (parsed.points?.judge) appState.points.judge = Number(parsed.points.judge);
           if (parsed.points?.audience) appState.points.audience = Number(parsed.points.audience);
           if (Array.isArray(parsed.votes)) appState.votes = parsed.votes;
+          if (parsed.lastJudgeName) appState.lastJudgeName = parsed.lastJudgeName;
           if (parsed.lastCompany) appState.lastCompany = parsed.lastCompany;
-          if (parsed.lastVoterName) appState.lastVoterName = parsed.lastVoterName;
+          if (parsed.lastAudienceName) appState.lastAudienceName = parsed.lastAudienceName;
         }
       } catch (e) { console.error(e); }
     }
@@ -678,13 +696,10 @@
       backBtn.classList.add('flex');
     }
 
-    // 入り口ボタンのアクション
+    // 入り口ボタン
     function enterJudge() {
-      if (isJudgeAuthed) {
-        openVoteScreen('judge');
-      } else {
-        openAuthModal('judge', '審査員 認証', '審査員用パスワードを入力してください');
-      }
+      if (isJudgeAuthed) openVoteScreen('judge');
+      else openAuthModal('judge', '審査員 認証', '審査員用パスワードを入力してください');
     }
 
     function enterAudience() {
@@ -692,11 +707,8 @@
     }
 
     function enterAdmin() {
-      if (isAdminAuthed) {
-        openAdminScreen('results');
-      } else {
-        openAuthModal('admin', '管理者 認証', '管理者用パスワードを入力してください');
-      }
+      if (isAdminAuthed) openAdminScreen('results');
+      else openAuthModal('admin', '管理者 認証', '管理者用パスワードを入力してください');
     }
 
     function openVoteScreen(role) {
@@ -787,32 +799,49 @@
       renderContestantsRadio();
     }
 
-    function renderVoteView() {
-      const compInput = document.getElementById('voter-company');
-      const nameInput = document.getElementById('voter-name');
-      if (!compInput.value && appState.lastCompany) compInput.value = appState.lastCompany;
-      if (!nameInput.value && appState.lastVoterName) nameInput.value = appState.lastVoterName;
+    function populateJudgeSelect() {
+      const select = document.getElementById('judge-name-select');
+      select.innerHTML = '<option value="">-- お名前を選択してください --</option>' +
+        JUDGE_LIST.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+      if (appState.lastJudgeName && JUDGE_LIST.includes(appState.lastJudgeName)) {
+        select.value = appState.lastJudgeName;
+      }
+    }
 
-      // 区分バナーの切り替え
+    function renderVoteView() {
       const banner = document.getElementById('vote-role-banner');
       const iconBox = document.getElementById('vote-role-icon-box');
       const icon = document.getElementById('vote-role-icon');
       const title = document.getElementById('vote-role-title');
       const ptPill = document.getElementById('vote-role-pt-pill');
+      const judgeCard = document.getElementById('judge-info-card');
+      const audienceCard = document.getElementById('audience-info-card');
+      const qNum = document.getElementById('vote-question-number');
       const pts = currentRole === 'judge' ? appState.points.judge : appState.points.audience;
 
       if (currentRole === 'judge') {
         banner.className = 'rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 shadow-sm border bg-sky-50 border-sky-200 text-sky-900';
         iconBox.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-white text-lg shrink-0 bg-sky-500';
         icon.className = 'fa-solid fa-user-tie';
-        title.textContent = '審査員 投票フォーム';
+        title.textContent = '審査員投票フォーム';
         ptPill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-white text-sky-700 shadow-xs shrink-0';
+        judgeCard.classList.remove('hidden');
+        audienceCard.classList.add('hidden');
+        qNum.textContent = '2.';
       } else {
         banner.className = 'rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 shadow-sm border bg-teal-50 border-teal-200 text-teal-900';
         iconBox.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-white text-lg shrink-0 bg-teal-500';
         icon.className = 'fa-solid fa-users';
-        title.textContent = '一般観客 投票フォーム';
+        title.textContent = 'オーディエンス投票フォーム';
         ptPill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-white text-teal-700 shadow-xs shrink-0';
+        judgeCard.classList.add('hidden');
+        audienceCard.classList.remove('hidden');
+        qNum.textContent = '3.';
+
+        const compInput = document.getElementById('voter-company');
+        const nameInput = document.getElementById('voter-name');
+        if (!compInput.value && appState.lastCompany) compInput.value = appState.lastCompany;
+        if (!nameInput.value && appState.lastAudienceName) nameInput.value = appState.lastAudienceName;
       }
       ptPill.textContent = `1票 = ${pts}点`;
 
@@ -822,14 +851,14 @@
       if (currentDivision === 'junior') {
         junBtn.className = 'py-3.5 px-4 rounded-xl border-2 border-navy-800 bg-navy-800 text-white font-bold text-sm flex flex-col items-center justify-center transition shadow-xs';
         senBtn.className = 'py-3.5 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-bold text-sm flex flex-col items-center justify-center transition';
+        document.getElementById('vote-question-text').textContent =
+          '【第１部】 Junior Divisionにおいて、最もすばらしいと感じた出場者を一人選択してください';
       } else {
         senBtn.className = 'py-3.5 px-4 rounded-xl border-2 border-navy-800 bg-navy-800 text-white font-bold text-sm flex flex-col items-center justify-center transition shadow-xs';
         junBtn.className = 'py-3.5 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-bold text-sm flex flex-col items-center justify-center transition';
+        document.getElementById('vote-question-text').textContent =
+          '【第２部】 Senior Divisionにおいて、最もすばらしいと感じた出場者を一人選択してください';
       }
-
-      document.getElementById('vote-question-division-label').textContent =
-        currentDivision === 'junior' ? '第一部（Junior）' : '第二部（Senior）';
-      document.getElementById('vote-point-badge').textContent = `(${pts} 点)`;
 
       renderContestantsRadio();
       checkDuplicateHint();
@@ -859,8 +888,15 @@
       }).join('');
     }
 
+    function getCurrentVoterName() {
+      if (currentRole === 'judge') {
+        return document.getElementById('judge-name-select').value.trim();
+      }
+      return document.getElementById('voter-name').value.trim();
+    }
+
     function checkDuplicateHint() {
-      const voterName = document.getElementById('voter-name').value.trim();
+      const voterName = getCurrentVoterName();
       const exists = appState.votes.some(
         v => v.voterName === voterName && v.division === currentDivision && v.role === currentRole
       );
@@ -870,15 +906,39 @@
     }
 
     function submitVote() {
-      const company = document.getElementById('voter-company').value.trim();
-      const voterName = document.getElementById('voter-name').value.trim();
+      let company = '';
+      let voterName = '';
 
-      if (!company) { showToast('ご会社様名（または部署名）を入力してください', 'error'); return; }
-      if (!voterName) { showToast('お名前を入力してください', 'error'); return; }
-      if (!selectedContestant) { showToast('最優秀者を選択してください', 'error'); return; }
+      if (currentRole === 'judge') {
+        voterName = document.getElementById('judge-name-select').value.trim();
+        company = '審査員';
+        if (!voterName) {
+          showToast('お名前を選択してください', 'error');
+          document.getElementById('judge-name-select').focus();
+          return;
+        }
+        appState.lastJudgeName = voterName;
+      } else {
+        company = document.getElementById('voter-company').value.trim();
+        voterName = document.getElementById('voter-name').value.trim();
+        if (!company) {
+          showToast('会社名をご入力ください', 'error');
+          document.getElementById('voter-company').focus();
+          return;
+        }
+        if (!voterName) {
+          showToast('お名前をご入力ください', 'error');
+          document.getElementById('voter-name').focus();
+          return;
+        }
+        appState.lastCompany = company;
+        appState.lastAudienceName = voterName;
+      }
 
-      appState.lastCompany = company;
-      appState.lastVoterName = voterName;
+      if (!selectedContestant) {
+        showToast('出場者を一人選択してください', 'error');
+        return;
+      }
 
       const existingIdx = appState.votes.findIndex(
         v => v.voterName === voterName && v.division === currentDivision && v.role === currentRole
@@ -894,7 +954,7 @@
         updatedAt: new Date().toISOString()
       };
 
-      const divLabel = currentDivision === 'junior' ? '第1部 Junior' : '第2部 Senior';
+      const divLabel = currentDivision === 'junior' ? '第１部 Junior Division' : '第２部 Senior Division';
 
       if (existingIdx >= 0) {
         openModal(
@@ -928,15 +988,15 @@
       const junBtn = document.getElementById('res-div-junior');
       const senBtn = document.getElementById('res-div-senior');
       if (resultDivision === 'junior') {
-        junBtn.className = 'px-5 py-2 rounded-xl text-sm font-bold bg-navy-800 text-white transition';
-        senBtn.className = 'px-5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        junBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy-800 text-white transition';
+        senBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
       } else {
-        senBtn.className = 'px-5 py-2 rounded-xl text-sm font-bold bg-navy-800 text-white transition';
-        junBtn.className = 'px-5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        senBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy-800 text-white transition';
+        junBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
       }
 
       document.getElementById('ranking-division-title').textContent =
-        resultDivision === 'junior' ? '第1部 Junior' : '第2部 Senior';
+        resultDivision === 'junior' ? '第１部 Junior Division' : '第２部 Senior Division';
 
       const divVotes = appState.votes.filter(v => v.division === resultDivision);
       const judgeVotes = divVotes.filter(v => v.role === 'judge');
@@ -946,7 +1006,7 @@
       document.getElementById('stat-judge-votes').textContent = judgeVotes.length;
       document.getElementById('stat-audience-votes').textContent = audVotes.length;
       document.getElementById('stat-point-rule').textContent =
-        `審査員 ${appState.points.judge}点 / 観客 ${appState.points.audience}点`;
+        `審査員 ${appState.points.judge}点 / オーディエンス ${appState.points.audience}点`;
 
       const contestants = appState.contestants[resultDivision] || [];
       const stats = contestants.map(name => {
@@ -988,13 +1048,14 @@
           const dateStr = new Date(v.updatedAt).toLocaleString('ja-JP', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
           const roleBadge = v.role === 'judge'
             ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800">審査員 (${appState.points.judge}点)</span>`
-            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800">一般観客 (${appState.points.audience}点)</span>`;
+            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800">オーディエンス (${appState.points.audience}点)</span>`;
+          const voterInfo = v.role === 'judge' ? escapeHtml(v.voterName) : `${escapeHtml(v.company)}・${escapeHtml(v.voterName)}`;
           return `
             <div class="p-4 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/60">
               <div class="flex flex-wrap items-center gap-2">
                 ${roleBadge}
                 <span class="font-bold text-sm text-navy-800">${escapeHtml(v.contestant)}</span>
-                <span class="text-xs text-slate-500">／ ${escapeHtml(v.company)}・${escapeHtml(v.voterName)}</span>
+                <span class="text-xs text-slate-500">／ ${voterInfo}</span>
                 <span class="text-[11px] text-slate-400">${dateStr}</span>
               </div>
               <button onclick="confirmDeleteVote('${v.id}')" class="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition" title="削除">
@@ -1038,7 +1099,7 @@
       appState.points.judge = Math.max(1, parseInt(document.getElementById('setting-judge-pts').value, 10) || 10);
       appState.points.audience = Math.max(1, parseInt(document.getElementById('setting-audience-pts').value, 10) || 1);
       saveState();
-      showToast(`配点を保存しました（審査員:${appState.points.judge}点 / 観客:${appState.points.audience}点）`, 'success');
+      showToast(`配点を保存しました（審査員:${appState.points.judge}点 / オーディエンス:${appState.points.audience}点）`, 'success');
     }
 
     function addContestant(div) {
@@ -1076,11 +1137,11 @@
     // CSV / JSON
     function exportCSV() {
       if (appState.votes.length === 0) { showToast('出力するデータがありません', 'error'); return; }
-      const headers = ['投票日時', '部門', '区分', '配点', '会社名・部署', '投票者名', '選択した出場者'];
+      const headers = ['投票日時', '部門', '区分', '配点', '会社名', '投票者名', '選択した出場者'];
       const rows = appState.votes.map(v => [
         new Date(v.updatedAt).toLocaleString('ja-JP'),
-        v.division === 'junior' ? '第1部 Junior' : '第2部 Senior',
-        v.role === 'judge' ? '審査員' : '一般観客',
+        v.division === 'junior' ? '第１部 Junior Division' : '第２部 Senior Division',
+        v.role === 'judge' ? '審査員' : 'オーディエンス',
         v.role === 'judge' ? appState.points.judge : appState.points.audience,
         v.company,
         v.voterName,
@@ -1129,12 +1190,12 @@
     // デモ・リセット
     function loadDemoData() {
       const samples = [
-        { role: 'judge', division: 'junior', company: '関西エアポート', voterName: '佐藤 部長', contestant: appState.contestants.junior[0] },
-        { role: 'judge', division: 'junior', company: 'KAS', voterName: '鈴木 マネージャー', contestant: appState.contestants.junior[2] },
-        { role: 'audience', division: 'junior', company: '旅客部', voterName: '田中', contestant: appState.contestants.junior[0] },
-        { role: 'audience', division: 'junior', company: 'ランプ部', voterName: '高橋', contestant: appState.contestants.junior[1] },
-        { role: 'judge', division: 'senior', company: '関西エアポート', voterName: '佐藤 部長', contestant: appState.contestants.senior[1] },
-        { role: 'audience', division: 'senior', company: '管理部', voterName: '伊藤', contestant: appState.contestants.senior[1] }
+        { role: 'judge', division: 'junior', company: '審査員', voterName: JUDGE_LIST[0], contestant: appState.contestants.junior[0] },
+        { role: 'judge', division: 'junior', company: '審査員', voterName: JUDGE_LIST[1], contestant: appState.contestants.junior[2] },
+        { role: 'audience', division: 'junior', company: 'KAS', voterName: '田中', contestant: appState.contestants.junior[0] },
+        { role: 'audience', division: 'junior', company: 'KAS', voterName: '高橋', contestant: appState.contestants.junior[1] },
+        { role: 'judge', division: 'senior', company: '審査員', voterName: JUDGE_LIST[0], contestant: appState.contestants.senior[1] },
+        { role: 'audience', division: 'senior', company: 'KAS', voterName: '伊藤', contestant: appState.contestants.senior[1] }
       ];
       samples.forEach((s, i) => {
         appState.votes.push({ ...s, id: `demo_${Date.now()}_${i}`, updatedAt: new Date().toISOString() });
@@ -1187,14 +1248,14 @@
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
+      populateJudgeSelect();
       goHome();
+      document.getElementById('judge-name-select').addEventListener('change', checkDuplicateHint);
       document.getElementById('voter-name').addEventListener('input', checkDuplicateHint);
       document.getElementById('auth-password-input').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') verifyPassword();
